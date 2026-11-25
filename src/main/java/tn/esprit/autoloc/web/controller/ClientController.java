@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import tn.esprit.autoloc.web.dto.ClientDTO;
 
 import java.util.List;
 
@@ -18,29 +20,26 @@ public class ClientController {
     private final IClientService clientService;
 
     @GetMapping
-    public List<Client> findAll() {
-        return clientService.findAll();
-    }
+    @Operation(summary = "Lister tous les clients")
+    public List<ClientDTO> findAll() { return clientService.findAll(); }
 
     @GetMapping("/{id}")
-    public Client findById(@PathVariable Long id) {
-        return clientService.findById(id);
-    }
+    @Operation(summary = "Consulter un client par son identifiant")
+    public ClientDTO findById(@PathVariable Long id) { return clientService.findById(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
-    }
+    @Operation(summary = "Créer un client")
+    public ClientDTO create(@Valid @RequestBody ClientDTO dto) { return clientService.create(dto); }
 
     @PutMapping("/{id}")
-    public Client update(@PathVariable Long id, @RequestBody Client client) {
-        return clientService.update(id, client);
+    @Operation(summary = "Modifier un client")
+    public ClientDTO update(@PathVariable Long id, @Valid @RequestBody ClientDTO dto) {
+        return clientService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
-        clientService.deleteById(id);
-    }
+    @Operation(summary = "Supprimer un client")
+    public void deleteById(@PathVariable Long id) { clientService.deleteById(id); }
 }

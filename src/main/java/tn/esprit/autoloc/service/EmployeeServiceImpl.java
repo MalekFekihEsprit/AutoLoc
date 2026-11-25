@@ -2,46 +2,84 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employee;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEmployeeRepository;
+import tn.esprit.autoloc.web.dto.EmployeeDTO;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class EmployeeServiceImpl implements IEmployeeService {
 
     private final IEmployeeRepository employeeRepository;
+    private final IAgenceRepository agenceRepository;
+
+    private Employee toEntity(EmployeeDTO dto) {
+        Employee e = new Employee();
+        e.setNom(dto.getNom());
+        e.setPrenom(dto.getPrenom());
+        e.setRole(dto.getRole());
+        if (dto.getIdAgence() != null) {
+            Agence a = agenceRepository.findById(dto.getIdAgence())
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.getIdAgence()));
+            e.setAgence(a);
+        }
+        return e;
+    }
+
+    private EmployeeDTO toDTO(Employee e) {
+        EmployeeDTO dto = new EmployeeDTO();
+        dto.setIdEmployee(e.getIdEmployee());
+        dto.setNom(e.getNom());
+        dto.setPrenom(e.getPrenom());
+        dto.setRole(e.getRole());
+        if (e.getAgence() != null) {
+            dto.setIdAgence(e.getAgence().getIdAgence());
+        }
+        return dto;
+    }
 
     @Override
-    public Employee create(Employee employee) {
-        if (employee.getIdEmployee() != null) {
+    public EmployeeDTO create(EmployeeDTO dto) {
+        if (dto.getIdEmployee() != null) {
             throw new IllegalArgumentException("Un nouvel employé ne doit pas avoir d'identifiant");
         }
-        validate(employee);
-        return employeeRepository.save(employee);
+        return toDTO(employeeRepository.save(toEntity(dto)));
     }
 
     @Override
-    public Employee findById(Long id) {
-        return employeeRepository.findById(id)
+    public EmployeeDTO findById(Long id) {
+        return toDTO(employeeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", id)));
+    }
+
+    @Override
+    public List<EmployeeDTO> findAll() {
+        return employeeRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    public EmployeeDTO update(Long id, EmployeeDTO dto) {
+        Employee existant = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee", id));
-    }
-
-    @Override
-    public List<Employee> findAll() {
-        return employeeRepository.findAll();
-    }
-
-    @Override
-    public Employee update(Long id, Employee employee) {
-        Employee existant = findById(id);
-        existant.setNom(employee.getNom());
-        existant.setPrenom(employee.getPrenom());
-        existant.setRole(employee.getRole());
-        validate(existant);
-        return employeeRepository.save(existant);
+        existant.setNom(dto.getNom());
+        existant.setPrenom(dto.getPrenom());
+        existant.setRole(dto.getRole());
+        if (dto.getIdAgence() != null) {
+            Agence a = agenceRepository.findById(dto.getIdAgence())
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.getIdAgence()));
+            existant.setAgence(a);
+        } else {
+            existant.setAgence(null);
+        }
+        return toDTO(employeeRepository.save(existant));
     }
 
     @Override
@@ -50,14 +88,5 @@ public class EmployeeServiceImpl implements IEmployeeService {
             throw new ResourceNotFoundException("Employee", id);
         }
         employeeRepository.deleteById(id);
-    }
-
-    private void validate(Employee employee) {
-        if (employee.getNom() == null || employee.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'employé est obligatoire");
-        }
-        if (employee.getPrenom() == null || employee.getPrenom().isBlank()) {
-            throw new IllegalArgumentException("Le prénom de l'employé est obligatoire");
-        }
     }
 }

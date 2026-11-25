@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ReservationDTO;
 
 import java.util.List;
 
@@ -18,29 +20,26 @@ public class ReservationController {
     private final IReservationService reservationService;
 
     @GetMapping
-    public List<Reservation> findAll() {
-        return reservationService.findAll();
-    }
+    @Operation(summary = "Lister toutes les réservations")
+    public List<ReservationDTO> findAll() { return reservationService.findAll(); }
 
     @GetMapping("/{id}")
-    public Reservation findById(@PathVariable Long id) {
-        return reservationService.findById(id);
-    }
+    @Operation(summary = "Consulter une réservation par son identifiant")
+    public ReservationDTO findById(@PathVariable Long id) { return reservationService.findById(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
-        return reservationService.create(reservation);
-    }
+    @Operation(summary = "Créer une réservation")
+    public ReservationDTO create(@Valid @RequestBody ReservationDTO dto) { return reservationService.create(dto); }
 
     @PutMapping("/{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) {
-        return reservationService.update(id, reservation);
+    @Operation(summary = "Modifier une réservation")
+    public ReservationDTO update(@PathVariable Long id, @Valid @RequestBody ReservationDTO dto) {
+        return reservationService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
-        reservationService.deleteById(id);
-    }
+    @Operation(summary = "Supprimer une réservation")
+    public void deleteById(@PathVariable Long id) { reservationService.deleteById(id); }
 }

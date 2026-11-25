@@ -1,11 +1,15 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.web.dto.VehiculeEquipementAffectationDTO;
 
 import java.util.List;
 
@@ -18,29 +22,43 @@ public class VehiculeController {
     private final IVehiculeService vehiculeService;
 
     @GetMapping
-    public List<Vehicule> findAll() {
+    @Operation(summary = "Lister tous les véhicules")
+    public List<VehiculeDTO> findAll() {
         return vehiculeService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Vehicule findById(@PathVariable Long id) {
+    @Operation(summary = "Consulter un véhicule par son identifiant")
+    public VehiculeDTO findById(@PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule vehicule) {
-        return vehiculeService.create(vehicule);
+    @Operation(summary = "Créer un véhicule")
+    public VehiculeDTO create(@Valid @RequestBody VehiculeDTO dto) {
+        return vehiculeService.create(dto);
     }
 
     @PutMapping("/{id}")
-    public Vehicule update(@PathVariable Long id, @RequestBody Vehicule vehicule) {
-        return vehiculeService.update(id, vehicule);
+    @Operation(summary = "Modifier un véhicule")
+    public VehiculeDTO update(@PathVariable Long id, @Valid @RequestBody VehiculeDTO dto) {
+        return vehiculeService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer un véhicule")
     public void deleteById(@PathVariable Long id) {
         vehiculeService.deleteById(id);
+    }
+
+    @PutMapping("/affecter-equipement")
+    @Operation(summary = "Affecter un équipement à un véhicule",
+               description = "Ajoute l'équipement spécifié à la collection d'équipements du véhicule.")
+    @ApiResponse(responseCode = "200", description = "Équipement affecté avec succès")
+    public VehiculeEquipementAffectationDTO affecterEquipement(
+            @Valid @RequestBody VehiculeEquipementAffectationDTO dto) {
+        return vehiculeService.affecterEquipement(dto);
     }
 }

@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDTO;
 
 import java.util.List;
 
@@ -18,29 +20,26 @@ public class EquipementController {
     private final IEquipementService equipementService;
 
     @GetMapping
-    public List<Equipement> findAll() {
-        return equipementService.findAll();
-    }
+    @Operation(summary = "Lister tous les équipements")
+    public List<EquipementDTO> findAll() { return equipementService.findAll(); }
 
     @GetMapping("/{id}")
-    public Equipement findById(@PathVariable Long id) {
-        return equipementService.findById(id);
-    }
+    @Operation(summary = "Consulter un équipement par son identifiant")
+    public EquipementDTO findById(@PathVariable Long id) { return equipementService.findById(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
-    }
+    @Operation(summary = "Créer un équipement")
+    public EquipementDTO create(@Valid @RequestBody EquipementDTO dto) { return equipementService.create(dto); }
 
     @PutMapping("/{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody Equipement equipement) {
-        return equipementService.update(id, equipement);
+    @Operation(summary = "Modifier un équipement")
+    public EquipementDTO update(@PathVariable Long id, @Valid @RequestBody EquipementDTO dto) {
+        return equipementService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
-        equipementService.deleteById(id);
-    }
+    @Operation(summary = "Supprimer un équipement")
+    public void deleteById(@PathVariable Long id) { equipementService.deleteById(id); }
 }

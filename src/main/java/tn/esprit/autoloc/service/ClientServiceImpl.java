@@ -2,49 +2,75 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
+import tn.esprit.autoloc.web.dto.ClientDTO;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ClientServiceImpl implements IClientService {
 
     private final IClientRepository clientRepository;
 
+    private Client toEntity(ClientDTO dto) {
+        Client c = new Client();
+        c.setNom(dto.getNom());
+        c.setPrenom(dto.getPrenom());
+        c.setEmail(dto.getEmail());
+        c.setTelephone(dto.getTelephone());
+        c.setNumPermis(dto.getNumPermis());
+        c.setDateInscription(dto.getDateInscription());
+        return c;
+    }
+
+    private ClientDTO toDTO(Client c) {
+        ClientDTO dto = new ClientDTO();
+        dto.setIdClient(c.getIdClient());
+        dto.setNom(c.getNom());
+        dto.setPrenom(c.getPrenom());
+        dto.setEmail(c.getEmail());
+        dto.setTelephone(c.getTelephone());
+        dto.setNumPermis(c.getNumPermis());
+        dto.setDateInscription(c.getDateInscription());
+        return dto;
+    }
+
     @Override
-    public Client create(Client client) {
-        if (client.getIdClient() != null) {
+    public ClientDTO create(ClientDTO dto) {
+        if (dto.getIdClient() != null) {
             throw new IllegalArgumentException("Un nouveau client ne doit pas avoir d'identifiant");
         }
-        validate(client);
-        return clientRepository.save(client);
+        return toDTO(clientRepository.save(toEntity(dto)));
     }
 
     @Override
-    public Client findById(Long id) {
-        return clientRepository.findById(id)
+    public ClientDTO findById(Long id) {
+        return toDTO(clientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", id)));
+    }
+
+    @Override
+    public List<ClientDTO> findAll() {
+        return clientRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    public ClientDTO update(Long id, ClientDTO dto) {
+        Client existant = clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", id));
-    }
-
-    @Override
-    public List<Client> findAll() {
-        return clientRepository.findAll();
-    }
-
-    @Override
-    public Client update(Long id, Client client) {
-        Client existant = findById(id);
-        existant.setNom(client.getNom());
-        existant.setPrenom(client.getPrenom());
-        existant.setEmail(client.getEmail());
-        existant.setTelephone(client.getTelephone());
-        existant.setNumPermis(client.getNumPermis());
-        existant.setDateInscription(client.getDateInscription());
-        validate(existant);
-        return clientRepository.save(existant);
+        existant.setNom(dto.getNom());
+        existant.setPrenom(dto.getPrenom());
+        existant.setEmail(dto.getEmail());
+        existant.setTelephone(dto.getTelephone());
+        existant.setNumPermis(dto.getNumPermis());
+        existant.setDateInscription(dto.getDateInscription());
+        return toDTO(clientRepository.save(existant));
     }
 
     @Override
@@ -53,14 +79,5 @@ public class ClientServiceImpl implements IClientService {
             throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
-    }
-
-    private void validate(Client client) {
-        if (client.getNom() == null || client.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom du client est obligatoire");
-        }
-        if (client.getEmail() == null || client.getEmail().isBlank()) {
-            throw new IllegalArgumentException("L'email du client est obligatoire");
-        }
     }
 }
