@@ -140,10 +140,15 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<VehiculeDTO> findVehiculesByMaintenanceId(Long idMaintenance) {
-        return vehiculeRepository.findVehiculesByMaintenanceIdNative(idMaintenance)
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+    public List<VehiculeDTO> findVehiculesByMaintenanceIdSQL(Long idMaintenance) {
+        return vehiculeRepository.findVehiculesByMaintenanceIdSQL(idMaintenance)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesByMaintenanceIdJPQL(Long idMaintenance) {
+        return vehiculeRepository.findVehiculesByMaintenanceIdJPQL(idMaintenance)
+                .stream().map(this::toDTO).collect(Collectors.toList());
     }
 }

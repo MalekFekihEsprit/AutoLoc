@@ -14,6 +14,9 @@ public interface IVehiculeService {
     VehiculeEquipementAffectationDTO affecterEquipement(VehiculeEquipementAffectationDTO dto);
 
     List<VehiculeDTO> findVehiculesByContratId(Long idContrat);
-    List<VehiculeDTO> findVehiculesByMaintenanceId(Long idMaintenance);
+
+    List<VehiculeDTO> findVehiculesByMaintenanceIdSQL(Long idMaintenance);
+    List<VehiculeDTO> findVehiculesByMaintenanceIdJPQL(Long idMaintenance);
+
     List<VehiculeDTO> findVehiculesByAgenceId(Long idAgence);
 }
