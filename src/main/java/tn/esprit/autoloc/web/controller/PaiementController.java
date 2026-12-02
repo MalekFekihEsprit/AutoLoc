@@ -24,4 +24,10 @@ public class PaiementController {
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un paiement par son identifiant")
     public PaiementDTO findById(@PathVariable Long id) { return paiementService.findById(id); }
+
+    @GetMapping("/by-contrat/{idContrat}")
+    @Operation(summary = "Lister les paiements d'un contrat")
+    public List<PaiementDTO> findPaiementsByContratId(@PathVariable Long idContrat) {
+        return paiementService.findPaiementsByContratId(idContrat);
+    }
 }

@@ -61,4 +61,23 @@ public class VehiculeController {
             @Valid @RequestBody VehiculeEquipementAffectationDTO dto) {
         return vehiculeService.affecterEquipement(dto);
     }
+
+    @GetMapping("/by-contrat/{idContrat}")
+    @Operation(summary = "Lister les véhicules d'un contrat",
+            description = "Retourne le(s) véhicule(s) liés au contrat via sa réservation.")
+    public List<VehiculeDTO> findVehiculesByContratId(@PathVariable Long idContrat) {
+        return vehiculeService.findVehiculesByContratId(idContrat);
+    }
+
+    @GetMapping("/by-maintenance/{idMaintenance}")
+    @Operation(summary = "Lister les véhicules d'une maintenance")
+    public List<VehiculeDTO> findVehiculesByMaintenanceId(@PathVariable Long idMaintenance) {
+        return vehiculeService.findVehiculesByMaintenanceId(idMaintenance);
+    }
+
+    @GetMapping("/by-agence/{idAgence}")
+    @Operation(summary = "Lister les véhicules d'une agence")
+    public List<VehiculeDTO> findVehiculesByAgenceId(@PathVariable Long idAgence) {
+        return vehiculeService.findVehiculesByAgenceId(idAgence);
+    }
 }

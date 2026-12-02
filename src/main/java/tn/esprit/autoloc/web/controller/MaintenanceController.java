@@ -53,4 +53,10 @@ public class MaintenanceController {
             @Valid @RequestBody MaintenanceVehiculeAffectationDTO dto) {
         return maintenanceService.affecterVehicule(dto);
     }
+    
+    @GetMapping("/by-vehicule/{idVehicule}")
+    @Operation(summary = "Lister les maintenances d'un véhicule")
+    public List<MaintenanceDTO> findMaintenancesByVehiculeId(@PathVariable Long idVehicule) {
+        return maintenanceService.findMaintenancesByVehiculeId(idVehicule);
+    }
 }

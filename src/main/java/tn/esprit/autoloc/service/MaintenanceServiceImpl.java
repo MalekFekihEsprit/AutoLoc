@@ -110,4 +110,11 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         dto.setImmatriculationVehicule(vehicule.getImmatriculation());
         return dto;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaintenanceDTO> findMaintenancesByVehiculeId(Long idVehicule) {
+        return maintenanceRepository.findByVehiculeIdVehicule(idVehicule)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
 }

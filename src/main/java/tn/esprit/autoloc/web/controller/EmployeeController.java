@@ -42,4 +42,10 @@ public class EmployeeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer un employé")
     public void deleteById(@PathVariable Long id) { employeeService.deleteById(id); }
+
+    @GetMapping("/by-agence/{idAgence}")
+    @Operation(summary = "Lister les employés d'une agence")
+    public List<EmployeeDTO> findEmployeesByAgenceId(@PathVariable Long idAgence) {
+        return employeeService.findEmployeesByAgenceId(idAgence);
+    }
 }

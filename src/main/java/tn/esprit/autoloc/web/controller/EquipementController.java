@@ -42,4 +42,10 @@ public class EquipementController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer un équipement")
     public void deleteById(@PathVariable Long id) { equipementService.deleteById(id); }
+
+    @GetMapping("/by-vehicule/{idVehicule}")
+    @Operation(summary = "Lister les équipements d'un véhicule")
+    public List<EquipementDTO> findEquipementsByVehiculeId(@PathVariable Long idVehicule) {
+        return equipementService.findEquipementsByVehiculeId(idVehicule);
+    }
 }

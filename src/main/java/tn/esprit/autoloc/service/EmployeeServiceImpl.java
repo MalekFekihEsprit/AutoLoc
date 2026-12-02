@@ -89,4 +89,11 @@ public class EmployeeServiceImpl implements IEmployeeService {
         }
         employeeRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeeDTO> findEmployeesByAgenceId(Long idAgence) {
+        return employeeRepository.findByAgenceIdAgence(idAgence)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
 }

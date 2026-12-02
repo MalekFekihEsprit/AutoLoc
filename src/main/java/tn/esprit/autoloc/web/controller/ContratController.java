@@ -44,4 +44,17 @@ public class ContratController {
     @Operation(summary = "Supprimer un contrat",
                description = "Supprime le contrat et ses paiements via la cascade REMOVE.")
     public void deleteById(@PathVariable Long id) { contratService.deleteById(id); }
+
+    @GetMapping("/by-vehicule/{idVehicule}")
+    @Operation(summary = "Lister les contrats d'un véhicule",
+            description = "Retourne les contrats liés aux réservations de ce véhicule.")
+    public List<ContratDTO> findContratsByVehiculeId(@PathVariable Long idVehicule) {
+        return contratService.findContratsByVehiculeId(idVehicule);
+    }
+
+    @GetMapping("/by-reservation/{idReservation}")
+    @Operation(summary = "Lister le(s) contrat(s) d'une réservation")
+    public List<ContratDTO> findContratsByReservationId(@PathVariable Long idReservation) {
+        return contratService.findContratsByReservationId(idReservation);
+    }
 }

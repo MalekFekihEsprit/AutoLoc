@@ -42,4 +42,16 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer une réservation")
     public void deleteById(@PathVariable Long id) { reservationService.deleteById(id); }
+    
+    @GetMapping("/by-client/{idClient}")
+    @Operation(summary = "Lister les réservations d'un client")
+    public List<ReservationDTO> findReservationsByClientId(@PathVariable Long idClient) {
+        return reservationService.findReservationsByClientId(idClient);
+    }
+
+    @GetMapping("/by-vehicule/{idVehicule}")
+    @Operation(summary = "Lister les réservations d'un véhicule")
+    public List<ReservationDTO> findReservationsByVehiculeId(@PathVariable Long idVehicule) {
+        return reservationService.findReservationsByVehiculeId(idVehicule);
+    }
 }

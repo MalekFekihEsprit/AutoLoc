@@ -99,4 +99,18 @@ public class ReservationServiceImpl implements IReservationService {
         }
         reservationRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationDTO> findReservationsByClientId(Long idClient) {
+        return reservationRepository.findByClientIdClient(idClient)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationDTO> findReservationsByVehiculeId(Long idVehicule) {
+        return reservationRepository.findByVehiculeIdVehicule(idVehicule)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
 }

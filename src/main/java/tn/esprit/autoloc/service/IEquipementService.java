@@ -10,4 +10,6 @@ public interface IEquipementService {
     List<EquipementDTO> findAll();
     EquipementDTO update(Long id, EquipementDTO dto);
     void deleteById(Long id);
+
+    List<EquipementDTO> findEquipementsByVehiculeId(Long idVehicule);
 }

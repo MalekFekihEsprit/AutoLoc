@@ -3,11 +3,8 @@ package tn.esprit.autoloc.domain;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "vehicule")
@@ -15,8 +12,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = {"idVehicule", "agence", "equipements", "maintenances"})
-@EqualsAndHashCode(exclude = {"idVehicule", "agence", "equipements", "maintenances"})
+@ToString(exclude = {"idVehicule", "agence", "equipements"})
+@EqualsAndHashCode(exclude = {"idVehicule", "agence", "equipements"})
 public class Vehicule {
     @ManyToOne(fetch = FetchType.LAZY)
     Agence agence;
@@ -28,10 +25,6 @@ public class Vehicule {
             inverseJoinColumns = @JoinColumn(name = "equipement_id_equipement")
     )
     Set<Equipement> equipements = new HashSet<>();
-
-    @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
-    @JsonIgnore
-    List<Maintenance> maintenances = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

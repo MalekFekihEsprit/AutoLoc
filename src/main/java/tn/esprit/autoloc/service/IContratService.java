@@ -10,4 +10,7 @@ public interface IContratService {
     List<ContratDTO> findAll();
     ContratDTO update(Long id, ContratDTO dto);
     void deleteById(Long id);
+
+    List<ContratDTO> findContratsByVehiculeId(Long idVehicule);
+    List<ContratDTO> findContratsByReservationId(Long idReservation);
 }

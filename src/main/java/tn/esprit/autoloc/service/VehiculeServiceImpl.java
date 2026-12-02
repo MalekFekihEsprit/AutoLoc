@@ -4,10 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
@@ -24,6 +26,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final IContratRepository contratRepository;
 
     private Vehicule toEntity(VehiculeDTO dto) {
         Vehicule v = new Vehicule();
@@ -115,5 +118,32 @@ public class VehiculeServiceImpl implements IVehiculeService {
         dto.setImmatriculation(vehicule.getImmatriculation());
         dto.setLibelleEquipement(equipement.getLibelle());
         return dto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesByContratId(Long idContrat) {
+        Contrat contrat = contratRepository.findById(idContrat)
+                .orElseThrow(() -> new ResourceNotFoundException("Contrat", idContrat));
+        if (contrat.getReservation() == null || contrat.getReservation().getVehicule() == null) {
+            return List.of();
+        }
+        return List.of(toDTO(contrat.getReservation().getVehicule()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesByAgenceId(Long idAgence) {
+        return vehiculeRepository.findByAgenceIdAgence(idAgence)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesByMaintenanceId(Long idMaintenance) {
+        return vehiculeRepository.findVehiculesByMaintenanceIdNative(idMaintenance)
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
     }
 }

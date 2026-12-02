@@ -37,4 +37,11 @@ public class PaiementServiceImpl implements IPaiementService {
     public List<PaiementDTO> findAll() {
         return paiementRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> findPaiementsByContratId(Long idContrat) {
+        return paiementRepository.findByContratIdContrat(idContrat)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
 }

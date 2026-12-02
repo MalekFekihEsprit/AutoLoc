@@ -65,4 +65,11 @@ public class EquipementServiceImpl implements IEquipementService {
         }
         equipementRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EquipementDTO> findEquipementsByVehiculeId(Long idVehicule) {
+        return equipementRepository.findByVehiculesIdVehicule(idVehicule)
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
 }

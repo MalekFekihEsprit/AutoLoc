@@ -10,4 +10,7 @@ public interface IReservationService {
     List<ReservationDTO> findAll();
     ReservationDTO update(Long id, ReservationDTO dto);
     void deleteById(Long id);
+
+    List<ReservationDTO> findReservationsByClientId(Long idClient);
+    List<ReservationDTO> findReservationsByVehiculeId(Long idVehicule);
 }
